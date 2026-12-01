@@ -287,3 +287,314 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================
+   ACHEAQUI — ATUALIZAÇÃO DE INTERFACE
+   Secretarias, pesquisa e serviços municipais
+   ========================================== */
+
+/* Pesquisa geral */
+
+.busca-geral {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  margin-bottom: 32px;
+  background: #ffffff;
+  border: 1px solid #dbe5f1;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(25, 50, 85, 0.07);
+}
+
+.busca-geral label {
+  color: #164b88;
+  font-size: 19px;
+}
+
+.busca-geral input {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+  color: #24334b;
+  background: #f8faff;
+  border: 1px solid #bdcadb;
+  border-radius: 10px;
+}
+
+.busca-geral input:focus {
+  outline: 2px solid #2474bb;
+  outline-offset: 2px;
+}
+
+.busca-geral .botao-voltar {
+  align-self: flex-start;
+  margin-bottom: 0;
+}
+
+/* Cartões das secretarias */
+
+.lista-servicos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cartao {
+  min-height: 185px;
+  padding: 24px 18px;
+  border-radius: 14px;
+}
+
+.cartao .icone {
+  font-size: 38px;
+}
+
+.cartao h3 {
+  font-size: 19px;
+}
+
+.cartao p {
+  font-size: 14px;
+  color: #52637b;
+}
+
+.cartao-clicavel:hover {
+  border-color: #2474bb;
+  background: #f7faff;
+}
+
+/* Organização dos órgãos por categoria */
+
+.grupo-orgaos {
+  margin-top: 30px;
+  margin-bottom: 28px;
+}
+
+.grupo-orgaos > h3 {
+  padding: 12px 16px;
+  color: #164b88;
+  background: #eaf2fc;
+  border-left: 4px solid #2474bb;
+  border-radius: 6px;
+  font-size: 19px;
+}
+
+.consulta-orgaos {
+  scroll-margin-top: 20px;
+}
+
+.item-orgao {
+  height: 100%;
+  overflow-wrap: anywhere;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.item-orgao:hover {
+  border-color: #2474bb;
+}
+
+.item-orgao strong {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.item-orgao span {
+  line-height: 1.5;
+}
+
+.item-orgao span:last-child {
+  margin-top: auto;
+  font-weight: bold;
+}
+
+/* Detalhes dos órgãos */
+
+.detalhes-orgao {
+  padding: 26px;
+  border: 1px solid #dbe5f1;
+}
+
+.detalhes-orgao h3 {
+  font-size: 23px;
+  line-height: 1.4;
+}
+
+.detalhes-orgao h4 {
+  margin-top: 24px;
+  color: #164b88;
+  font-size: 18px;
+}
+
+.detalhes-orgao p {
+  line-height: 1.7;
+}
+
+.detalhes-orgao ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+.detalhes-orgao li {
+  padding: 12px 15px;
+  background: #ffffff;
+  border: 1px solid #dbe5f1;
+  border-left: 4px solid #2474bb;
+  border-radius: 7px;
+}
+
+/* Localização no Google Maps */
+
+.link-mapa {
+  display: inline-block;
+  padding: 13px 18px;
+  margin: 16px 0;
+  background: #1764a8;
+  color: #ffffff;
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+
+.link-mapa:hover {
+  background: #104c83;
+  color: #ffffff;
+}
+
+.link-mapa:focus-visible {
+  outline: 3px solid #2474bb;
+  outline-offset: 3px;
+}
+
+/* Avisos de informações preliminares */
+
+.detalhes-orgao .aviso-cadastro {
+  padding: 12px 15px;
+  color: #725515;
+  background: #fff8e7;
+  border-left: 4px solid #d4a72c;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+/* Assistente virtual */
+
+.chatbot {
+  border-top: 4px solid #2474bb;
+}
+
+.chatbot .resposta {
+  overflow-wrap: anywhere;
+}
+
+.chatbot .lista-orgaos {
+  margin-top: 16px;
+}
+
+.chatbot .aviso-cadastro {
+  margin-top: 18px;
+}
+
+.chatbot input:focus-visible,
+.chatbot button:focus-visible {
+  outline: 3px solid #2474bb;
+  outline-offset: 2px;
+}
+
+/* Rodapé */
+
+.app footer p {
+  margin: 6px 0;
+}
+
+/* Responsividade para tablets */
+
+@media (max-width: 900px) {
+  .lista-servicos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Responsividade para celulares */
+
+@media (max-width: 600px) {
+  .lista-servicos,
+  .lista-orgaos {
+    grid-template-columns: 1fr;
+  }
+
+  .cartao {
+    min-height: auto;
+    padding: 22px 16px;
+  }
+
+  .busca-geral,
+  .consulta-orgaos,
+  .detalhes-orgao,
+  .chatbot {
+    padding: 18px;
+  }
+
+  .apresentacao h2 {
+    font-size: 24px;
+  }
+
+  .detalhes-orgao h3 {
+    font-size: 20px;
+  }
+
+  .grupo-orgaos > h3 {
+    font-size: 17px;
+  }
+
+  .link-mapa {
+    display: block;
+    text-align: center;
+  }
+}
+
+/* Acessibilidade: redução de movimentos */
+
+@media (prefers-reduced-motion: reduce) {
+  .cartao-clicavel,
+  .item-orgao {
+    transition: none;
+  }
+
+  .cartao-clicavel:hover {
+    transform: none;
+  }
+}
+
+/* Correção visual dos resultados do assistente virtual */
+
+.chatbot .resposta .item-orgao {
+  background: #ffffff;
+  color: #24334b;
+  border: 1px solid #bdcadb;
+  text-align: left;
+  font-weight: normal;
+  width: 100%;
+  padding: 20px;
+}
+
+.chatbot .resposta .item-orgao strong {
+  color: #164b88;
+  font-size: 16px;
+}
+
+.chatbot .resposta .item-orgao span {
+  color: #52637b;
+  font-size: 14px;
+}
+
+.chatbot .resposta .item-orgao span:last-child {
+  color: #1764a8;
+  font-weight: bold;
+}
+
+.chatbot .resposta .item-orgao:hover {
+  background: #e7f1fc;
+  border-color: #2474bb;
+}
