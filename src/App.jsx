@@ -594,7 +594,7 @@ function App() {
             </div>
           )}
 
-          {resposta && historico.length === 0 && (
+          {resposta && historico.at(-1)?.content !== resposta && (
             <div className="resposta" role="alert">
               <strong>Assistente:</strong> {resposta}
             </div>
