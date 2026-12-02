@@ -562,67 +562,64 @@ function App() {
           </p>
 
           <form onSubmit={enviarPergunta}>
-
             <input
               type="text"
               aria-label="Pergunta ao assistente virtual"
               placeholder="Ex.: Onde fica o hospital municipal?"
               value={pergunta}
-              onChange={(evento) =>
-                setPergunta(evento.target.value)
-              }
+              maxLength={2000}
+              disabled={carregando}
+              onChange={(evento) => setPergunta(evento.target.value)}
             />
 
-            <button type="submit">
-              Perguntar
+            <button type="submit" disabled={carregando || !pergunta.trim()}>
+              {carregando ? 'Consultando...' : 'Perguntar'}
             </button>
-
           </form>
 
-          {resposta && (
+          {carregando && (
+            <p className="resposta" role="status">
+              O assistente está consultando os registros do AcheAqui...
+            </p>
+          )}
 
-            <div
-              className="resposta"
-              aria-live="polite"
-            >
-
-              <strong>Assistente:</strong> {resposta}
-
-              {resultadosAssistente.length > 0 && (
-
-                <div className="lista-orgaos">
-
-                  {resultadosAssistente.map((orgao) => (
-
-                    <button
-                      type="button"
-                      className="item-orgao"
-                      key={orgao.id}
-                      onClick={() => {
-                        setBusca('')
-                        setCategoriaSelecionada('todos')
-                        abrirOrgao(orgao)
-                      }}
-                    >
-
-                      <strong>{orgao.nome}</strong>
-
-                      <span>
-                        📍 {orgao.endereco || 'A confirmar'}
-                      </span>
-
-                      <span>Ver detalhes →</span>
-
-                    </button>
-
-                  ))}
-
+          {historico.length > 0 && (
+            <div className="conversa" aria-live="polite" aria-label="Histórico da conversa">
+              {historico.map((mensagem, indice) => (
+                <div className="resposta" key={indice}>
+                  <strong>{mensagem.role === 'user' ? 'Você:' : 'Assistente:'}</strong>{' '}
+                  {mensagem.content}
                 </div>
-
-              )}
-
+              ))}
             </div>
+          )}
 
+          {resposta && historico.length === 0 && (
+            <div className="resposta" role="alert">
+              <strong>Assistente:</strong> {resposta}
+            </div>
+          )}
+
+          {resultadosAssistente.length > 0 && (
+            <div className="lista-orgaos">
+              <p><strong>Registros consultados no AcheAqui:</strong></p>
+              {resultadosAssistente.map((orgao) => (
+                <button
+                  type="button"
+                  className="item-orgao"
+                  key={orgao.id}
+                  onClick={() => {
+                    setBusca('')
+                    setCategoriaSelecionada('todos')
+                    abrirOrgao(orgao)
+                  }}
+                >
+                  <strong>{orgao.nome}</strong>
+                  <span>📍 {orgao.endereco || 'A confirmar'}</span>
+                  <span>Ver detalhes →</span>
+                </button>
+              ))}
+            </div>
           )}
 
           <p className="aviso-cadastro">
