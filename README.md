@@ -62,7 +62,7 @@ Desenvolver uma aplicação web que facilite o acesso da população às informa
 - Identificação dos setores vinculados às secretarias.
 - Organização dos órgãos por categoria e tipo de atendimento.
 - Integração com o Google Maps para consulta de localização.
-- Assistente virtual baseado nas informações cadastradas.
+- Assistente virtual com IA da OpenAI, apoiado na recuperação dos registros cadastrados.
 - Navegação simplificada entre as categorias.
 - Identificação de informações que ainda necessitam de confirmação.
 - Consulta pública sem necessidade de cadastro ou autenticação.
@@ -103,7 +103,7 @@ Exemplos de consultas:
 - Onde fica o setor de tributação?
 - Onde posso encontrar uma unidade de saúde?
 
-O assistente utiliza mecanismos de pesquisa por palavras-chave na base de informações cadastradas, sem depender de serviços externos de inteligência artificial.
+O assistente utiliza a API da OpenAI no servidor. Antes de gerar uma resposta, a API recupera registros relevantes do arquivo `src/dados/orgaos.js`, que permanece como fonte de verdade. O assistente deve informar quando o cadastro não contém a informação solicitada.
 
 ## 8. Integração com o Google Maps
 
@@ -160,9 +160,19 @@ A precisão da localização depende da confirmação dos endereços cadastrados
 
 `npm ci`
 
+### Configurar a IA
+
+1. Copie `.env.example` para `.env`.
+2. Preencha `OPENAI_API_KEY` com sua chave da OpenAI. A chave deve permanecer somente no servidor e nunca deve ser adicionada ao Git.
+3. Opcionalmente, configure `OPENAI_MODEL` (padrão: `gpt-4.1-mini`).
+
 ### Executar a aplicação
 
-`npm run dev`
+Em um terminal, inicie a API: `npm run server`.
+
+Em outro terminal, inicie o frontend: `npm run dev`.
+
+O Vite encaminha as chamadas `/api` para `http://localhost:3001`. A rota `GET /api/health` verifica a API e `POST /api/chat` recebe a pergunta e o histórico recente.
 
 Endereço padrão de acesso local:
 
@@ -235,7 +245,7 @@ O AcheAqui busca contribuir para:
 
 A aplicação possui uma versão funcional destinada à apresentação acadêmica e à validação da proposta de extensão.
 
-A versão atual contempla 66 registros cadastrados, 17 categorias de navegação, sistema de pesquisa, assistente virtual, consulta detalhada dos órgãos e integração com o Google Maps.
+A versão contempla 66 registros cadastrados, 17 categorias de navegação, sistema de pesquisa, assistente virtual integrado à OpenAI com recuperação na base local, consulta detalhada dos órgãos e integração com o Google Maps.
 
 As informações poderão ser complementadas e corrigidas conforme a confirmação dos dados junto aos órgãos responsáveis.
 

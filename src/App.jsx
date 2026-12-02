@@ -177,6 +177,8 @@ function App() {
   const [pergunta, setPergunta] = useState('')
   const [resposta, setResposta] = useState('')
   const [resultadosAssistente, setResultadosAssistente] = useState([])
+  const [historico, setHistorico] = useState([])
+  const [carregando, setCarregando] = useState(false)
   const [busca, setBusca] = useState('')
   const [categoriaSelecionada, setCategoriaSelecionada] = useState(null)
   const [orgaoSelecionado, setOrgaoSelecionado] = useState(null)
@@ -199,80 +201,47 @@ function App() {
     irParaConsulta()
   }
 
-  function enviarPergunta(evento) {
+  async function enviarPergunta(evento) {
     evento.preventDefault()
+    const mensagem = pergunta.trim()
     setResultadosAssistente([])
 
-    if (!pergunta.trim()) {
+    if (!mensagem) {
       setResposta('Digite sua dúvida para continuar.')
       return
     }
 
-    const palavrasIgnoradas = new Set([
-      'onde', 'fica', 'ficam', 'qual', 'quais',
-      'como', 'posso', 'encontrar', 'localizar',
-      'o', 'a', 'os', 'as', 'um', 'uma',
-      'de', 'da', 'do', 'das', 'dos',
-      'em', 'no', 'na', 'nos', 'nas',
-      'e', 'eh', 'para', 'por', 'favor',
-      'quero', 'saber', 'endereco', 'localizacao',
-      'municipio', 'banabuiu', 'ce',
-    ])
+    setCarregando(true)
+    setResposta('')
 
-    const termos = normalizar(pergunta)
-      .replace(/[?!.,;:]/g, ' ')
-      .split(/\s+/)
-      .filter((termo) =>
-        termo && !palavrasIgnoradas.has(termo)
+    try {
+      const respostaApi = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: mensagem, history: historico }),
+      })
+      const dados = await respostaApi.json()
+
+      if (!respostaApi.ok) {
+        throw new Error(dados.error || 'Não foi possível consultar o assistente.')
+      }
+
+      setResposta(dados.answer)
+      setResultadosAssistente(
+        (dados.sources || [])
+          .map((fonte) => orgaos.find((orgao) => orgao.id === fonte.id))
+          .filter(Boolean)
       )
-
-    if (!termos.length) {
-      setResposta(
-        'Informe o nome da secretaria, unidade, setor ou serviço que deseja localizar.'
-      )
-      return
-    }
-
-    const resultados = orgaos
-      .map((orgao) => ({
-        orgao,
-        pontos: termos.reduce((total, termo) => {
-          const nome = normalizar(orgao.nome)
-          const texto = textoOrgao(orgao)
-
-          if (nome.includes(termo)) return total + 3
-          if (texto.includes(termo)) return total + 1
-
-          return total
-        }, 0),
-      }))
-      .filter((item) => item.pontos > 0)
-      .sort((a, b) => b.pontos - a.pontos)
-
-    if (!resultados.length) {
-      setResposta(
-        'Não encontrei esse serviço no cadastro atual. Tente pesquisar pelo nome da unidade, secretaria ou localidade.'
-      )
-      return
-    }
-
-    const maiorPontuacao = resultados[0].pontos
-
-    const encontrados = resultados
-      .filter((item) => item.pontos === maiorPontuacao)
-      .slice(0, 10)
-      .map((item) => item.orgao)
-
-    setResultadosAssistente(encontrados)
-
-    if (encontrados.length === 1) {
-      setResposta(
-        `Encontrei este registro relacionado à sua pergunta: ${encontrados[0].nome}.`
-      )
-    } else {
-      setResposta(
-        'Encontrei estes registros relacionados à sua pergunta. Selecione o serviço desejado.'
-      )
+      setHistorico((anterior) => [
+        ...anterior,
+        { role: 'user', content: mensagem },
+        { role: 'assistant', content: dados.answer },
+      ].slice(-10))
+      setPergunta('')
+    } catch (erro) {
+      setResposta(erro.message || 'Ocorreu um erro ao consultar o assistente. Tente novamente.')
+    } finally {
+      setCarregando(false)
     }
   }
 
@@ -593,67 +562,64 @@ function App() {
           </p>
 
           <form onSubmit={enviarPergunta}>
-
             <input
               type="text"
               aria-label="Pergunta ao assistente virtual"
               placeholder="Ex.: Onde fica o hospital municipal?"
               value={pergunta}
-              onChange={(evento) =>
-                setPergunta(evento.target.value)
-              }
+              maxLength={2000}
+              disabled={carregando}
+              onChange={(evento) => setPergunta(evento.target.value)}
             />
 
-            <button type="submit">
-              Perguntar
+            <button type="submit" disabled={carregando || !pergunta.trim()}>
+              {carregando ? 'Consultando...' : 'Perguntar'}
             </button>
-
           </form>
 
-          {resposta && (
+          {carregando && (
+            <p className="resposta" role="status">
+              O assistente está consultando os registros do AcheAqui...
+            </p>
+          )}
 
-            <div
-              className="resposta"
-              aria-live="polite"
-            >
-
-              <strong>Assistente:</strong> {resposta}
-
-              {resultadosAssistente.length > 0 && (
-
-                <div className="lista-orgaos">
-
-                  {resultadosAssistente.map((orgao) => (
-
-                    <button
-                      type="button"
-                      className="item-orgao"
-                      key={orgao.id}
-                      onClick={() => {
-                        setBusca('')
-                        setCategoriaSelecionada('todos')
-                        abrirOrgao(orgao)
-                      }}
-                    >
-
-                      <strong>{orgao.nome}</strong>
-
-                      <span>
-                        📍 {orgao.endereco || 'A confirmar'}
-                      </span>
-
-                      <span>Ver detalhes →</span>
-
-                    </button>
-
-                  ))}
-
+          {historico.length > 0 && (
+            <div className="conversa" aria-live="polite" aria-label="Histórico da conversa">
+              {historico.map((mensagem, indice) => (
+                <div className="resposta" key={indice}>
+                  <strong>{mensagem.role === 'user' ? 'Você:' : 'Assistente:'}</strong>{' '}
+                  {mensagem.content}
                 </div>
-
-              )}
-
+              ))}
             </div>
+          )}
 
+          {resposta && historico.at(-1)?.content !== resposta && (
+            <div className="resposta" role="alert">
+              <strong>Assistente:</strong> {resposta}
+            </div>
+          )}
+
+          {resultadosAssistente.length > 0 && (
+            <div className="lista-orgaos">
+              <p><strong>Registros consultados no AcheAqui:</strong></p>
+              {resultadosAssistente.map((orgao) => (
+                <button
+                  type="button"
+                  className="item-orgao"
+                  key={orgao.id}
+                  onClick={() => {
+                    setBusca('')
+                    setCategoriaSelecionada('todos')
+                    abrirOrgao(orgao)
+                  }}
+                >
+                  <strong>{orgao.nome}</strong>
+                  <span>📍 {orgao.endereco || 'A confirmar'}</span>
+                  <span>Ver detalhes →</span>
+                </button>
+              ))}
+            </div>
           )}
 
           <p className="aviso-cadastro">
