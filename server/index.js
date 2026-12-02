@@ -83,7 +83,11 @@ const server = createServer(async (req, res) => {
           .map(({ role, content }) => ({ role, content: content.slice(0, 1500) }))
       : []
 
-    const registros = buscarOrgaos(mensagem, 8)
+    const consultaParaRecuperacao = [
+      ...historico.filter((item) => item.role === 'user').slice(-2).map((item) => item.content),
+      mensagem,
+    ].join(' ')
+    const registros = buscarOrgaos(consultaParaRecuperacao, 8)
     const contexto = registros.length
       ? JSON.stringify(registros, null, 2)
       : 'Nenhum registro relevante foi localizado na base atual.'
