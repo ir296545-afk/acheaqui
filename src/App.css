@@ -598,3 +598,21 @@ body {
   background: #e7f1fc;
   border-color: #2474bb;
 }
+
+/* Estados da conversa com o assistente de IA */
+.conversa {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.conversa .resposta {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chatbot button:disabled,
+.chatbot input:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
