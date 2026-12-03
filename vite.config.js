@@ -2,6 +2,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  // O nome do repositório é usado como caminho-base no GitHub Pages.
+  base: '/acheaqui/',
   plugins: [react()],
   server: {
     proxy: {
