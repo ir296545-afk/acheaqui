@@ -171,7 +171,7 @@ function App() {
       <header className="cabecalho">
         <div className="cabecalho-conteudo">
           <a className="marca" href="#inicio" aria-label="AcheAqui — início">
-            <span className="marca-icone"><img src="/acheaqui-robo.svg" alt="" /></span>
+            <span className="marca-icone"><img src="/acheaqui-robo.png" alt="" /></span>
             <span>
               <strong>AcheAqui</strong>
               <small>Guia de Serviços Municipais — Banabuiú</small>
@@ -184,7 +184,7 @@ function App() {
       <main id="inicio">
         <section className="hero" aria-labelledby="titulo-boas-vindas">
           <div className="hero-mascote" aria-hidden="true">
-            <img className="mascote-robo" src="/acheaqui-robo.svg" alt="Símbolo AcheAqui" />
+            <img className="mascote-robo" src="/acheaqui-robo.png" alt="Símbolo AcheAqui" />
           </div>
 
           <div className="hero-conteudo">
