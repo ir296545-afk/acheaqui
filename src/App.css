@@ -122,10 +122,9 @@ input:focus-visible {
 }
 
 .marca-icone img {
-  width: 38px;
+  width: 30px;
   height: 38px;
-  object-fit: cover;
-  object-position: center 60%;
+  object-fit: contain;
 }
 
 .marca strong,
@@ -213,9 +212,8 @@ input:focus-visible {
 
 .mascote-robo {
   width: 138px;
-  height: 110px;
-  object-fit: cover;
-  object-position: center 60%;
+  height: 163px;
+  object-fit: contain;
   filter: drop-shadow(0 8px 7px rgba(20, 75, 150, 0.15));
 }
 
