@@ -287,35 +287,75 @@ function App() {
           </div>
         </section>
 
-        {resultadosAssistente.length > 0 && (
-          <section className="secao-registros" aria-labelledby="titulo-registros">
-            <div className="secao-cabecalho">
-              <div>
-                <span className="secao-simbolo" aria-hidden="true">📍</span>
-                <h2 id="titulo-registros">Registros consultados no AcheAqui</h2>
+        {(() => {
+          const destaques = ['apoio-jurema', 'apoio-tanquinhos', 'santander']
+            .map((id) => orgaos.find((orgao) => orgao.id === id))
+            .filter(Boolean)
+          const registrosExibidos = resultadosAssistente.length > 0 ? resultadosAssistente : destaques
+
+          return (
+            <section className="secao-registros" aria-labelledby="titulo-registros">
+              <div className="secao-cabecalho">
+                <div>
+                  <span className="secao-simbolo" aria-hidden="true">📍</span>
+                  <h2 id="titulo-registros">
+                    {resultadosAssistente.length > 0 ? 'Registros consultados no AcheAqui' : 'Registros em destaque no AcheAqui'}
+                  </h2>
+                </div>
+                <a
+                  className="botao-ver-mapa"
+                  href="https://www.google.com/maps/search/?api=1&query=Banabui%C3%BA%2C+Cear%C3%A1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ▣ Ver no mapa
+                </a>
               </div>
-              <span className="contador-registros">{resultadosAssistente.length} encontrados</span>
-            </div>
-            <div className="grade-registros">
-              {resultadosAssistente.map((orgao) => (
-                <article className="cartao-registro" key={orgao.id}>
-                  <div className="registro-icone" aria-hidden="true">📍</div>
-                  <div className="registro-info">
-                    <h3>{orgao.nome}</h3>
-                    <p>{orgao.endereco || 'Endereço a confirmar'} · Banabuiú-CE</p>
-                    <div className="registro-acoes">
-                      <button type="button" onClick={() => abrirOrgao(orgao)}>Ver detalhes</button>
-                      {orgao.endereco && !normalizar(orgao.endereco).includes('confirmar') && (
-                        <a href={linkMapa(orgao)} target="_blank" rel="noopener noreferrer">Abrir no mapa ↗</a>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-            <p className="nota-registros">Os resultados são baseados nos registros cadastrados no AcheAqui.</p>
-          </section>
-        )}
+
+              <div className="registros-com-mapa">
+                <div className="grade-registros">
+                  {registrosExibidos.map((orgao, indice) => (
+                    <article className="cartao-registro cartao-registro-foto" key={orgao.id}>
+                      <div className={`registro-foto registro-foto-${indice % 3}`} aria-hidden="true">
+                        <span>📍</span>
+                      </div>
+                      <div className="registro-info">
+                        <h3>{orgao.nome}</h3>
+                        <p>{orgao.endereco || 'Endereço a confirmar'} · Banabuiú-CE</p>
+                        <div className="registro-acoes">
+                          <button type="button" onClick={() => abrirOrgao(orgao)}>Ver detalhes</button>
+                          {orgao.endereco && !normalizar(orgao.endereco).includes('confirmar') && (
+                            <a href={linkMapa(orgao)} target="_blank" rel="noopener noreferrer">Abrir no mapa ↗</a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <div className="mapa-destaques">
+                  <iframe
+                    title="Mapa de Banabuiú, Ceará"
+                    src="https://www.google.com/maps?q=Banabui%C3%BA%2C%20Cear%C3%A1&output=embed"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=Banabui%C3%BA%2C+Cear%C3%A1"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    📍 Abrir no Google Maps
+                  </a>
+                </div>
+              </div>
+              <p className="nota-registros">
+                Consulte os detalhes e a localização dos serviços cadastrados no AcheAqui.
+              </p>
+            </section>
+          )
+        })()}
 
         {mostrarConsulta && (
           <section className="consulta-orgaos" id="consulta-orgaos">
