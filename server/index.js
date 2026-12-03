@@ -19,6 +19,9 @@ async function carregarEnv() {
   }
 }
 
+// Carrega o .env antes de ler as configurações dependentes do ambiente.
+await carregarEnv()
+
 const PORT = Number(process.env.API_PORT || 3001)
 const MAX_BODY = 20_000
 const MAX_HISTORY = 10
@@ -51,8 +54,6 @@ async function lerJson(req) {
   }
   return JSON.parse(corpo || '{}')
 }
-
-await carregarEnv()
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
