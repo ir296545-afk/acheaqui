@@ -114,7 +114,7 @@ function App() {
     setResposta('')
 
     try {
-      const respostaApi = await fetch('/api/chat', {
+      const respostaApi = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: mensagem, history: historico }),
@@ -171,7 +171,7 @@ function App() {
       <header className="cabecalho">
         <div className="cabecalho-conteudo">
           <a className="marca" href="#inicio" aria-label="AcheAqui — início">
-            <span className="marca-icone"><img src="/acheaqui-robo.svg" alt="" /></span>
+            <span className="marca-icone"><img src={`${import.meta.env.BASE_URL}acheaqui-robo.svg`} alt="" /></span>
             <span>
               <strong>AcheAqui</strong>
               <small>Guia de Serviços Municipais — Banabuiú</small>
