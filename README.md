@@ -49,7 +49,7 @@ Desenvolver uma aplicação web que facilite o acesso da população às informa
 - Disponibilizar ferramentas de pesquisa simples e intuitivas.
 - Reduzir dificuldades relacionadas à busca de informações.
 - Promover a inclusão digital e o exercício da cidadania.
-- Contribuir para a melhoria da comunicação entre a administração pública e a população.
+- Contribuir para a melhoria da comunicação entre a população e a administração pública.
 - Aplicar conhecimentos de desenvolvimento de software em benefício da comunidade.
 
 ## 5. Funcionalidades implementadas
@@ -62,7 +62,7 @@ Desenvolver uma aplicação web que facilite o acesso da população às informa
 - Identificação dos setores vinculados às secretarias.
 - Organização dos órgãos por categoria e tipo de atendimento.
 - Integração com o Google Maps para consulta de localização.
-- Assistente virtual baseado nas informações cadastradas.
+- Assistente virtual com IA do Google Gemini, apoiado na recuperação dos registros cadastrados.
 - Navegação simplificada entre as categorias.
 - Identificação de informações que ainda necessitam de confirmação.
 - Consulta pública sem necessidade de cadastro ou autenticação.
@@ -103,7 +103,7 @@ Exemplos de consultas:
 - Onde fica o setor de tributação?
 - Onde posso encontrar uma unidade de saúde?
 
-O assistente utiliza mecanismos de pesquisa por palavras-chave na base de informações cadastradas, sem depender de serviços externos de inteligência artificial.
+O assistente utiliza a Gemini Developer API no servidor. Antes de gerar uma resposta, a API recupera registros relevantes do arquivo `src/dados/orgaos.js`, que permanece como fonte de verdade. O assistente deve informar quando o cadastro não contém a informação solicitada.
 
 ## 8. Integração com o Google Maps
 
@@ -125,6 +125,7 @@ A precisão da localização depende da confirmação dos endereços cadastrados
 | npm | Gerenciamento de dependências |
 | Git | Controle de versões |
 | GitHub | Armazenamento e colaboração |
+| Google Gemini API | Geração de respostas do assistente |
 | Google Maps | Consulta de localização |
 
 ## 10. Estrutura do projeto
@@ -150,7 +151,7 @@ A precisão da localização depende da confirmação dos endereços cadastrados
 
 ### Clonar o repositório
 
-`git clone https://github.com/ir296545-afk/acheaqui.git`
+`git clone https://github.com/neuandev/acheaqui.git`
 
 ### Acessar a pasta
 
@@ -160,9 +161,19 @@ A precisão da localização depende da confirmação dos endereços cadastrados
 
 `npm ci`
 
+### Configurar a IA
+
+1. Copie `.env.example` para `.env`.
+2. Preencha `GEMINI_API_KEY` com sua chave criada no Google AI Studio. A chave deve permanecer somente no servidor e nunca deve ser adicionada ao Git.
+3. Opcionalmente, configure `GEMINI_MODEL` (padrão: `gemini-2.5-flash-lite`).
+
 ### Executar a aplicação
 
-`npm run dev`
+Em um terminal, inicie a API: `npm run server`.
+
+Em outro terminal, inicie o frontend: `npm run dev`.
+
+O Vite encaminha as chamadas `/api` para `http://localhost:3001`. A rota `GET /api/health` verifica a API e `POST /api/chat` recebe a pergunta e o histórico recente.
 
 Endereço padrão de acesso local:
 
@@ -179,7 +190,7 @@ Comandos de verificação:
 - `npm run preview` — Visualização da versão compilada.
 - `npm audit` — Verificação de vulnerabilidades.
 
-A versão atual foi aprovada nas verificações de ESLint e compilação. A revisão das vulnerabilidades das dependências permanece pendente.
+A validação automatizada deve ser executada antes da publicação. A revisão das vulnerabilidades das dependências permanece pendente.
 
 ## 13. Atualização das informações
 
@@ -200,7 +211,7 @@ A versão atual foi desenvolvida como uma aplicação de consulta pública.
 - Não implementa coleta de dados pessoais.
 - Não permite que visitantes alterem diretamente os registros publicados.
 
-A revisão de segurança deverá ser realizada antes da disponibilização pública da aplicação.
+A chave da Gemini API permanece no servidor. O plano gratuito do Google AI Studio pode utilizar os dados enviados para melhoria dos produtos; portanto, não envie dados pessoais ou sensíveis. A revisão de segurança deverá ser realizada antes da disponibilização pública da aplicação.
 
 ## 15. Impacto social
 
@@ -235,7 +246,7 @@ O AcheAqui busca contribuir para:
 
 A aplicação possui uma versão funcional destinada à apresentação acadêmica e à validação da proposta de extensão.
 
-A versão atual contempla 66 registros cadastrados, 17 categorias de navegação, sistema de pesquisa, assistente virtual, consulta detalhada dos órgãos e integração com o Google Maps.
+A versão contempla 66 registros cadastrados, 17 categorias de navegação, sistema de pesquisa, assistente virtual integrado à Gemini API com recuperação na base local, consulta detalhada dos órgãos e integração com o Google Maps.
 
 As informações poderão ser complementadas e corrigidas conforme a confirmação dos dados junto aos órgãos responsáveis.
 
@@ -243,7 +254,7 @@ O AcheAqui constitui uma iniciativa acadêmica e não substitui os canais oficia
 
 ## 18. Repositório do projeto
 
-https://github.com/ir296545-afk/acheaqui
+https://github.com/neuandev/acheaqui
 
 ## 19. Considerações finais
 
