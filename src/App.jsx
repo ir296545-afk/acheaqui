@@ -184,7 +184,7 @@ function App() {
       <main id="inicio">
         <section className="hero" aria-labelledby="titulo-boas-vindas">
           <div className="hero-mascote" aria-hidden="true">
-            <img className="mascote-robo" src="/acheaqui-robo.svg" alt="Símbolo AcheAqui" />
+            <img className="mascote-robo" src={`${import.meta.env.BASE_URL}acheaqui-robo.svg`} alt="Símbolo AcheAqui" />
           </div>
 
           <div className="hero-conteudo">
