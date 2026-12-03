@@ -22,7 +22,7 @@ async function carregarEnv() {
 const PORT = Number(process.env.API_PORT || 3001)
 const MAX_BODY = 20_000
 const MAX_HISTORY = 10
-const MODEL = process.env.OPENAI_MODEL || 'gpt-4.1-mini'
+const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite'
 
 const instrucoes = `Você é o Assistente Virtual do AcheAqui, guia de serviços públicos de Banabuiú, Ceará.
 Responda sempre em português brasileiro, com linguagem simples, cordial e objetiva.
@@ -65,7 +65,7 @@ const server = createServer(async (req, res) => {
     return responder(res, 404, { error: 'Rota não encontrada.' })
   }
 
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.GEMINI_API_KEY) {
     return responder(res, 503, { error: 'O assistente está temporariamente indisponível. A configuração da IA ainda não foi concluída.' })
   }
 
@@ -80,11 +80,14 @@ const server = createServer(async (req, res) => {
       ? body.history
           .filter((item) => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
           .slice(-MAX_HISTORY)
-          .map(({ role, content }) => ({ role, content: content.slice(0, 1500) }))
+          .map(({ role, content }) => ({
+            role: role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: content.slice(0, 1500) }],
+          }))
       : []
 
     const consultaParaRecuperacao = [
-      ...historico.filter((item) => item.role === 'user').slice(-2).map((item) => item.content),
+      ...historico.filter((item) => item.role === 'user').slice(-2).map((item) => item.parts[0].text),
       mensagem,
     ].join(' ')
     const registros = buscarOrgaos(consultaParaRecuperacao, 8)
@@ -92,42 +95,49 @@ const server = createServer(async (req, res) => {
       ? JSON.stringify(registros, null, 2)
       : 'Nenhum registro relevante foi localizado na base atual.'
 
-    const respostaOpenAI = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        instructions: instrucoes,
-        input: [
-          ...historico,
-          {
-            role: 'user',
-            content: `Pergunta atual: ${mensagem}\n\nDados recuperados do AcheAqui (fonte de verdade):\n${contexto}`,
+    const respostaGemini = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`,
+      {
+        method: 'POST',
+        headers: {
+          'x-goog-api-key': process.env.GEMINI_API_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: instrucoes }],
           },
-        ],
-        max_output_tokens: 500,
-        store: false,
-      }),
-      signal: AbortSignal.timeout(30_000),
-    })
+          contents: [
+            ...historico,
+            {
+              role: 'user',
+              parts: [{
+                text: `Pergunta atual: ${mensagem}\n\nDados recuperados do AcheAqui (fonte de verdade):\n${contexto}`,
+              }],
+            },
+          ],
+          generationConfig: {
+            maxOutputTokens: 500,
+            temperature: 0.4,
+          },
+        }),
+        signal: AbortSignal.timeout(30_000),
+      },
+    )
 
-    const dados = await respostaOpenAI.json().catch(() => ({}))
-    if (!respostaOpenAI.ok) {
-      console.error('Falha na API OpenAI:', respostaOpenAI.status, dados.error?.type || 'erro não especificado')
-      return responder(res, 502, { error: 'Não foi possível consultar o assistente agora. Tente novamente em instantes.' })
+    const dados = await respostaGemini.json().catch(() => ({}))
+    if (!respostaGemini.ok) {
+      console.error('Falha na API Gemini:', respostaGemini.status, dados.error?.status || dados.error?.message || 'erro não especificado')
+      return responder(res, 502, { error: 'Não foi possível consultar o assistente agora. Verifique a chave e a cota da API Gemini e tente novamente.' })
     }
 
-    const texto = (dados.output || [])
-      .flatMap((item) => item.content || [])
-      .filter((item) => item.type === 'output_text')
-      .map((item) => item.text)
+    const texto = (dados.candidates?.[0]?.content?.parts || [])
+      .map((parte) => parte.text || '')
       .join('\n')
       .trim()
 
     if (!texto) {
+      console.error('A API Gemini não retornou texto:', dados.promptFeedback?.blockReason || dados.candidates?.[0]?.finishReason || 'resposta vazia')
       return responder(res, 502, { error: 'O assistente não conseguiu formular uma resposta. Tente reformular sua pergunta.' })
     }
 
