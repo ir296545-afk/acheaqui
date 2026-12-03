@@ -22,7 +22,11 @@ async function carregarEnv() {
 // Carrega o .env antes de ler as configurações dependentes do ambiente.
 await carregarEnv()
 
-const PORT = Number(process.env.API_PORT || 3001)
+const PORT = Number(process.env.PORT || process.env.API_PORT || 3001)
+const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'https://neuandev.github.io')
+  .split(',')
+  .map((origem) => origem.trim())
+  .filter(Boolean)
 const MAX_BODY = 20_000
 const MAX_HISTORY = 10
 const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite'
@@ -56,6 +60,22 @@ async function lerJson(req) {
 }
 
 const server = createServer(async (req, res) => {
+  const origem = req.headers.origin
+  const origemPermitida = origem && CORS_ORIGINS.includes(origem)
+
+  if (origemPermitida) {
+    res.setHeader('Access-Control-Allow-Origin', origem)
+    res.setHeader('Vary', 'Origin')
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+  }
+
+  if (req.method === 'OPTIONS') {
+    if (!origemPermitida) return responder(res, 403, { error: 'Origem não autorizada.' })
+    res.writeHead(204)
+    return res.end()
+  }
+
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
 
   if (req.method === 'GET' && url.pathname === '/api/health') {
